@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="TapAndGo.Api/TapAndGo.Api.csproj" />
+  <Project Path="TapAndGo.Application/TapAndGo.Application.csproj" />
+  <Project Path="TapAndGo.Domain/TapAndGo.Domain.csproj" />
+  <Project Path="TapAndGo.Infrastructure/TapAndGo.Infrastructure.csproj" />
+</Solution>
