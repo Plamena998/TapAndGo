@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using TapAndGo.Domain.Entities;
+using TapAndGo.Infrastructure.Identity;
 
 namespace TapAndGo.Infrastructure.Persistence
 {
@@ -16,6 +17,11 @@ namespace TapAndGo.Infrastructure.Persistence
             builder.Property(p => p.HolderName).HasMaxLength(100);
 
             builder.HasIndex(p => p.UserId);
+
+            builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

@@ -1,9 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using TapAndGo.Domain.Entities;
+using TapAndGo.Infrastructure.Identity;
 
 namespace TapAndGo.Infrastructure.Persistence;
 
-public class TapAndGoDbContext : DbContext
+public class TapAndGoDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
     public TapAndGoDbContext(DbContextOptions<TapAndGoDbContext> options) : base(options) { }
 

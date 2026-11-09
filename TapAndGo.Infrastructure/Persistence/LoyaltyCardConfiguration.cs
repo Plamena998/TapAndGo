@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using TapAndGo.Domain.Entities;
+using TapAndGo.Infrastructure.Identity;
 
 namespace TapAndGo.Infrastructure.Persistence
 {
@@ -15,6 +16,11 @@ namespace TapAndGo.Infrastructure.Persistence
 
             builder.HasOne(m => m.Merchant).WithMany(l => l.LoyaltyCards).OnDelete(DeleteBehavior.Restrict);
             builder.HasIndex(u => new { u.UserId, u.MerchantId }).IsUnique();
+
+            builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

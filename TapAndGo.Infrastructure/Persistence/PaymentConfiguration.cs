@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using TapAndGo.Domain.Entities;
+using TapAndGo.Infrastructure.Identity;
 
 namespace TapAndGo.Infrastructure.Persistence
 {
@@ -31,7 +32,10 @@ namespace TapAndGo.Infrastructure.Persistence
             builder.HasOne(p => p.Coupon).WithMany()
                 .HasForeignKey(p => p.CouponId).OnDelete(DeleteBehavior.Restrict);
 
-
+            builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
