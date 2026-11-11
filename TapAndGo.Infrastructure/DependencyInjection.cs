@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using TapAndGo.Application.Common.Interfaces;
+using TapAndGo.Infrastructure.Email;
 using TapAndGo.Infrastructure.Identity;
 using TapAndGo.Infrastructure.Persistence;
 
@@ -34,7 +36,10 @@ public static class DependencyInjection
         .AddRoles<IdentityRole<Guid>>()
         .AddEntityFrameworkStores<TapAndGoDbContext>()
         .AddDefaultTokenProviders();
-    
+
+        services.AddScoped<IEmailSender, LoggingEmailSender>();
+        services.AddScoped<IIdentityService, IdentityService>();
+
         return services;
     }
 }
