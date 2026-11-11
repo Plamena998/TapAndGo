@@ -18,3 +18,20 @@ Content-Type: application/json
   "userId": "21d8daae-ed2a-474c-776c-08df3fdf23dd",
   "token": "Q2ZESjhLLzF6VzdweVpkSWd5bWZYWlJrcUVzNDRTdVhtbURLeDVxNy94bXU2S01zMmZxcEl1Y204T2wvQk1HNTVQYmJtMmRUSEd2SmxWaFFoampuUm1CRUJUeEMrV3ZhemJWbSt5eG9LT1Z1QTlCQi9lL2xZaU5aUzRadjEvNXpxNUxIVlJQU1BoWjZlMDhJaVdTS01BZitHN0VNYWZqdXVvaHN3VjJMK2NFazA3a2Rjbno4M1FaVjNhejM2V0N2RitrU1VVYXA4eWJtUVRoUE9Xc1pTYzFmVWdlQm1rRWpCdURlQjhGM3BjRHR3NlBZalBxYzZjR05vVUdUbmpFZjlOVHlXdz09"
 }
+### Вход (стъпка 1)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@test.bg",
+  "password": "Mariya2026Sofia"
+}
+
+### Код (стъпка 2): постави loginTicket от отговора и кода от конзолата
+POST {{baseUrl}}/api/auth/verify-code
+Content-Type: application/json
+
+{
+  "loginTicket": "CfDJ8K_1zW7pyZdIgymfXZRkqEukaYoc_FX1aXlupX_lUixGwx2GoibaAasUVFmmsowL5B4Fo55wlKB38dQYMGJtwxHT_nRHCr-eNnyG62Hk9DKYYkJfdEUMJPuhKUdQh2EJXpnXsuE2K1Qfz3eVKujK73Tghh4oB-MznhM4hvHGDdA1",
+  "code": "534046"
+}

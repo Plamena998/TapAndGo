@@ -8,6 +8,8 @@ using System.Text;
 using TapAndGo.Application.Auth;
 using TapAndGo.Application.Common.Interfaces;
 using TapAndGo.Application.Common.Models;
+using System.Security.Cryptography;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace TapAndGo.Infrastructure.Identity
 {
@@ -17,6 +19,22 @@ namespace TapAndGo.Infrastructure.Identity
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IEmailSender _emailSender;
         private readonly IConfiguration _configuration;
+
+        private readonly ITimeLimitedDataProtector _ticketProtector;
+
+        public IdentityService(
+            UserManager<ApplicationUser> userManager,
+            IEmailSender emailSender,
+            IConfiguration configuration,
+            IDataProtectionProvider dataProtectionProvider)      // ← нов параметър
+        {
+            _userManager = userManager;
+            _emailSender = emailSender;
+            _configuration = configuration;
+            _ticketProtector = dataProtectionProvider
+                .CreateProtector("TapAndGo.LoginTicket")
+                .ToTimeLimitedDataProtector();
+        }
 
         public IdentityService(UserManager<ApplicationUser> userManager,
             IEmailSender emailSender, IConfiguration configuration)
@@ -85,6 +103,80 @@ namespace TapAndGo.Infrastructure.Identity
             ct);
 
             return Result.Success();
+        }
+
+        public async Task<Result<LoginChallengeResponse>> LoginAsync(LoginRequest request, CancellationToken ct = default)
+        {
+            const string invalidCredentials = "Invalid email or password.";
+
+            var user = await _userManager.FindByEmailAsync(request.Email);
+            if (user is null)
+                return Result<LoginChallengeResponse>.Failure([invalidCredentials]);
+
+            if (await _userManager.IsLockedOutAsync(user))
+                return Result<LoginChallengeResponse>.Failure(["Too many failed attempts. Try again later."]);
+
+            if (!await _userManager.CheckPasswordAsync(user, request.Password))
+            {
+                await _userManager.AccessFailedAsync(user);   // +1 грешен опит; на 5-ия → заключване
+                return Result<LoginChallengeResponse>.Failure([invalidCredentials]);
+            }
+
+            // Паролата е вярна, НО още не нулираме броя грешни опити (виж урока)
+
+            if (!user.EmailConfirmed)
+                return Result<LoginChallengeResponse>.Failure(["Please confirm your email first."]);
+
+            var code = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
+
+            await _emailSender.SendAsync(
+                user.Email!,
+                "Your Tap&Go login code",
+                $"<p>Your login code is <strong>{code}</strong>.</p>" +
+                "<p>If you did not try to log in, change your password.</p>",
+                ct);
+
+            var ticket = _ticketProtector.Protect(user.Id.ToString(), TimeSpan.FromMinutes(5));
+
+            return Result<LoginChallengeResponse>.Success(
+                new LoginChallengeResponse(ticket, "We sent a 6-digit code to your email."));
+        }
+
+        public async Task<Result<LoginSuccessResponse>> VerifyLoginCodeAsync(VerifyCodeRequest request)
+        {
+            const string invalidCode = "Invalid or expired code.";
+
+            string userId;
+            try
+            {
+                userId = _ticketProtector.Unprotect(request.LoginTicket);
+            }
+            catch (CryptographicException)   // подправен или изтекъл билет
+            {
+                return Result<LoginSuccessResponse>.Failure(["Your session expired. Please log in again."]);
+            }
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user is null)
+                return Result<LoginSuccessResponse>.Failure([invalidCode]);
+
+            if (await _userManager.IsLockedOutAsync(user))
+                return Result<LoginSuccessResponse>.Failure(["Too many failed attempts. Try again later."]);
+
+            var isValid = await _userManager.VerifyTwoFactorTokenAsync(
+                user, TokenOptions.DefaultEmailProvider, request.Code);
+
+            if (!isValid)
+            {
+                await _userManager.AccessFailedAsync(user);   // грешният код също се брои!
+                return Result<LoginSuccessResponse>.Failure([invalidCode]);
+            }
+
+            // Чак сега, след пълен успешен вход, нулираме брояча
+            await _userManager.ResetAccessFailedCountAsync(user);
+
+            return Result<LoginSuccessResponse>.Success(
+                new LoginSuccessResponse(user.Id, user.Email!, user.FullName));
         }
     }
 }

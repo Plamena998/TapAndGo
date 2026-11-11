@@ -31,5 +31,23 @@ namespace TapAndGo.Api.Controllers
                 ? Ok(new { message = "Имейлът е потвърден." })
                 : BadRequest(new { errors = result.Errors });
         }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(LoginRequest request, CancellationToken ct)
+        {
+            var result = await _identityService.LoginAsync(request, ct);
+            return result.Succeeded
+                ? Ok(result.Value)
+                : Unauthorized(new { errors = result.Errors });   // 401
+        }
+
+        [HttpPost("verify-code")]
+        public async Task<IActionResult> VerifyCode(VerifyCodeRequest request)
+        {
+            var result = await _identityService.VerifyLoginCodeAsync(request);
+            return result.Succeeded
+                ? Ok(result.Value)
+                : Unauthorized(new { errors = result.Errors });
+        }
     }
 }

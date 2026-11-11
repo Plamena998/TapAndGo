@@ -13,4 +13,15 @@ namespace TapAndGo.Application.Common.Models
         public static Result Failure (IEnumerable<string> errors) => new() { Succeeded = false, Errors = errors.ToList()};
 
     }
+
+    public class Result<T> : Result
+    {
+        public T? Value { get; init; }
+
+        public static Result<T> Success(T value) =>
+            new() { Succeeded = true, Value = value };
+
+        public new static Result<T> Failure(IEnumerable<string> errors) =>
+            new() { Succeeded = false, Errors = errors.ToList() };
+    }
 }
