@@ -19,6 +19,7 @@ Content-Type: application/json
   "token": "Q2ZESjhLLzF6VzdweVpkSWd5bWZYWlJrcUVzNDRTdVhtbURLeDVxNy94bXU2S01zMmZxcEl1Y204T2wvQk1HNTVQYmJtMmRUSEd2SmxWaFFoampuUm1CRUJUeEMrV3ZhemJWbSt5eG9LT1Z1QTlCQi9lL2xZaU5aUzRadjEvNXpxNUxIVlJQU1BoWjZlMDhJaVdTS01BZitHN0VNYWZqdXVvaHN3VjJMK2NFazA3a2Rjbno4M1FaVjNhejM2V0N2RitrU1VVYXA4eWJtUVRoUE9Xc1pTYzFmVWdlQm1rRWpCdURlQjhGM3BjRHR3NlBZalBxYzZjR05vVUdUbmpFZjlOVHlXdz09"
 }
 ### Вход (стъпка 1)
+# @name login
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
@@ -27,11 +28,19 @@ Content-Type: application/json
   "password": "Mariya2026Sofia"
 }
 
-### Код (стъпка 2): постави loginTicket от отговора и кода от конзолата
+### Код (стъпка 2): смени само кода
+# @name verify
 POST {{baseUrl}}/api/auth/verify-code
 Content-Type: application/json
 
 {
-  "loginTicket": "CfDJ8K_1zW7pyZdIgymfXZRkqEukaYoc_FX1aXlupX_lUixGwx2GoibaAasUVFmmsowL5B4Fo55wlKB38dQYMGJtwxHT_nRHCr-eNnyG62Hk9DKYYkJfdEUMJPuhKUdQh2EJXpnXsuE2K1Qfz3eVKujK73Tghh4oB-MznhM4hvHGDdA1",
-  "code": "534046"
+  "loginTicket": "{{login.response.body.$.loginTicket}}",
+  "code": "193260"
 }
+
+### Кой съм аз? (с токен)
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{verify.response.body.$.accessToken}}
+
+### Кой съм аз? (без токен → очакваме 401)
+GET {{baseUrl}}/api/auth/me

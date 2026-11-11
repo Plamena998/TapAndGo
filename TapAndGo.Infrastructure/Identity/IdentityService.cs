@@ -1,15 +1,16 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Azure.Core;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
 using TapAndGo.Application.Auth;
 using TapAndGo.Application.Common.Interfaces;
 using TapAndGo.Application.Common.Models;
-using System.Security.Cryptography;
-using Microsoft.AspNetCore.DataProtection;
 
 namespace TapAndGo.Infrastructure.Identity
 {
@@ -19,16 +20,18 @@ namespace TapAndGo.Infrastructure.Identity
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IEmailSender _emailSender;
         private readonly IConfiguration _configuration;
-
+        private readonly JwtTokenGenerator _jwtTokenGenerator;
         private readonly ITimeLimitedDataProtector _ticketProtector;
 
         public IdentityService(
             UserManager<ApplicationUser> userManager,
             IEmailSender emailSender,
             IConfiguration configuration,
-            IDataProtectionProvider dataProtectionProvider)      // ← нов параметър
+            IDataProtectionProvider dataProtectionProvider,
+            JwtTokenGenerator jwtTokenGenerator)      // ← нов параметър
         {
             _userManager = userManager;
+            _jwtTokenGenerator = jwtTokenGenerator;
             _emailSender = emailSender;
             _configuration = configuration;
             _ticketProtector = dataProtectionProvider
@@ -175,8 +178,12 @@ namespace TapAndGo.Infrastructure.Identity
             // Чак сега, след пълен успешен вход, нулираме брояча
             await _userManager.ResetAccessFailedCountAsync(user);
 
+            await _userManager.ResetAccessFailedCountAsync(user);
+
+            var (accessToken, expiresAt) = _jwtTokenGenerator.Generate(user);
+
             return Result<LoginSuccessResponse>.Success(
-                new LoginSuccessResponse(user.Id, user.Email!, user.FullName));
+                new LoginSuccessResponse(accessToken, expiresAt, user.Id, user.Email!, user.FullName));
         }
     }
 }

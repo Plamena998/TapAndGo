@@ -2,6 +2,9 @@
 using TapAndGo.Application.Auth;
 using TapAndGo.Application.Common.Interfaces;
 using RegisterRequest = TapAndGo.Application.Auth.RegisterRequest;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace TapAndGo.Api.Controllers
 {
@@ -9,9 +12,13 @@ namespace TapAndGo.Api.Controllers
     [Route("api/auth")]
     public class AuthController : ControllerBase
     {
-      private readonly IIdentityService _identityService;
-        public AuthController(IIdentityService identityService) => _identityService = identityService;
-
+        private readonly IIdentityService _identityService;
+        private readonly ICurrentUserService _currentUser;
+        public AuthController(IIdentityService identityService, ICurrentUserService currentUser)
+        {
+            _identityService = identityService;
+            _currentUser = currentUser;
+        }
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterRequest request, CancellationToken ct)
         {
@@ -48,6 +55,18 @@ namespace TapAndGo.Api.Controllers
             return result.Succeeded
                 ? Ok(result.Value)
                 : Unauthorized(new { errors = result.Errors });
+        }
+
+        [Authorize]
+        [HttpGet("me")]
+        public IActionResult Me()
+        {
+            return Ok(new
+            {
+                userId = _currentUser.UserId,
+                email = User.FindFirstValue(JwtRegisteredClaimNames.Email),
+                fullName = User.FindFirstValue(JwtRegisteredClaimNames.Name)
+            });
         }
     }
 }

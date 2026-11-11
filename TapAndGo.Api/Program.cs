@@ -1,13 +1,14 @@
+
+using TapAndGo.Api.Services;
+using TapAndGo.Application.Common.Interfaces;
 using TapAndGo.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Missing ConnectionStrings:DefaultConnection.");
+builder.Services.AddInfrastructure(builder.Configuration);
 
-builder.Services.AddInfrastructure(connectionString);
-
-
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 // Add services to the container.
 
@@ -25,6 +26,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();   // 1. Кой си?
 app.UseAuthorization();
 
 app.MapControllers();
